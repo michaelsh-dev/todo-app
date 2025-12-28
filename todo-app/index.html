@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>To-Do List App</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <div class="app">
+        <header class="topbar">
+            <div class="brand">
+                <h1>To-Do List</h1>
+            </div>
+
+            <div class="info-grid">
+                <!-- Profile -->
+                <section class="card">
+                    <div class="card-head">
+                        <h2>Profile</h2>
+                        <button class="link-btn" id="btnEditProfile" type="button">Edit</button>
+                    </div>
+
+                    <form id="profileForm" class="profile-form">
+                        <div class="field">
+                            <label for="profileName">Nama</label>
+                            <input id="profileName" type="text" placeholder="Contoh: Michael" autocomplete="name"
+                                required />
+                        </div>
+                        <div class="field">
+                            <label for="profileRole">Jabatan</label>
+                            <input id="profileRole" type="text" placeholder="Contoh: Komisaris" required />
+                        </div>
+                        <button class="btn primary" id="btnSaveProfile" type="submit">Simpan Profile</button>
+                    </form>
+
+                    <div id="profileView" class="profile-view hidden">
+                        <div class="pill">
+                            <span class="pill-label">Nama</span>
+                            <span id="profileViewName" class="pill-value">-</span>
+                        </div>
+                        <div class="pill">
+                            <span class="pill-label">Jabatan</span>
+                            <span id="profileViewRole" class="pill-value">-</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Time -->
+                <section class="card">
+                    <div class="card-head">
+                        <h2>Time</h2>
+                    </div>
+                    <div class="time-box">
+                        <div class="time-main" id="todayLabel">-</div>
+                        <div class="time-sub muted" id="tzLabel">Lokasi: -</div>
+                        <div class="time-clock" id="clockLabel">--:--:--</div>
+                    </div>
+                </section>
+            </div>
+        </header>
+
+        <main class="main">
+            <!-- Add Task -->
+            <section class="card">
+                <div class="card-head">
+                    <h2>Tambah Task</h2>
+                    <div class="muted small">Created date otomatis saat submit</div>
+                </div>
+
+                <form id="taskForm" class="task-form">
+                    <div class="field">
+                        <label for="taskText">Tugas</label>
+                        <textarea id="taskText" rows="3" placeholder="Tulis agenda / tugas..." required></textarea>
+                    </div>
+
+                    <!-- SATU ROW: tanggal | jam | prioritas -->
+                    <div class="row row-3">
+                        <div class="field">
+                            <label for="taskDue">Target tanggal</label>
+                            <input id="taskDue" type="date" required />
+                        </div>
+
+                        <div class="field">
+                            <label>Jam</label>
+                            <div class="time-range">
+                                <input id="taskStart" type="time" value="09:00" required />
+                                <span class="dash">-</span>
+                                <input id="taskEnd" type="time" />
+                                <label class="check-inline">
+                                    <input id="taskEndOpen" type="checkbox" />
+                                    <span>Selesai</span>
+                                </label>
+                            </div>
+                            <div class="hint muted small">Contoh: 10:00 - 13:00 / 11:00 - selesai</div>
+                        </div>
+
+                        <div class="field">
+                            <label>Level Prioritas</label>
+                            <div class="priority-group" role="group" aria-label="Level Prioritas">
+                                <button type="button" class="prio-btn" data-priority="low">Low</button>
+                                <button type="button" class="prio-btn" data-priority="medium">Medium</button>
+                                <button type="button" class="prio-btn" data-priority="high">High</button>
+                            </div>
+                            <div class="hint muted small">Pilih salah satu</div>
+                        </div>
+                    </div>
+
+                    <!-- SUBMIT DI BAWAH -->
+                    <div class="actions actions-submit">
+                        <button class="btn primary" type="submit">Submit</button>
+                    </div>
+
+                    <div class="alert hidden" id="formAlert" role="alert"></div>
+                </form>
+
+            </section>
+
+            <!-- Board -->
+            <section class="board">
+                <!-- To Do -->
+                <section class="card">
+                    <div class="card-head">
+                        <h2>To Do</h2>
+                    </div>
+
+                    <!-- Baris 1: Search + Filter tanggal (diturunkan) -->
+                    <div class="filters filters--todo">
+                        <label class="small muted" for="searchTodo">Search</label>
+                        <input id="searchTodo" type="text" placeholder="Cari tugas..." />
+
+                        <label class="small muted" for="filterDate">Filter tanggal</label>
+                        <input id="filterDate" type="date" />
+                    </div>
+                    <!-- Baris 2: Prioritas -->
+                    <div class="prio-filter-row prio-row--todo">
+                        <span class="small muted">Prioritas</span>
+                        <div class="priority-group">
+                            <button type="button" class="prio-filter-btn" data-filter="high">High</button>
+                            <button type="button" class="prio-filter-btn" data-filter="medium">Medium</button>
+                            <button type="button" class="prio-filter-btn" data-filter="low">Low</button>
+                        </div>
+                    </div>
+
+                    <!-- Baris 3: Hint (setelah baris 2) -->
+                    <div class="hint-card hint-card--todo" id="todoHint">
+                        <div class="hint-title">📌 Task kamu akan muncul di sini</div>
+                        <div class="hint-text muted">
+                            Mulai dari isi form <b>Tambah Task</b> di atas, lalu klik <b>Submit</b>.
+                            Kamu juga bisa pakai <b>Search</b>, <b>Filter tanggal</b>, dan <b>Prioritas</b>.
+                        </div>
+                    </div>
+
+                    <div class="featured hidden" id="featuredTodo"></div>
+                    <div class="list" id="todoList"></div>
+
+                    <div class="list-footer">
+                        <button class="btn danger" type="button" id="btnDeleteAllTodo">Delete All To Do</button>
+                    </div>
+                </section>
+
+
+                <!-- Done -->
+                <section class="card">
+                    <div class="card-head">
+                        <div>
+                            <h2>Done</h2>
+                            <div class="muted small">Task selesai otomatis masuk ke sini</div>
+                        </div>
+                    </div>
+                    <!-- FILTER DONE -->
+                    <div class="filters filters--done">
+                        <label class="small muted" for="searchDone">Search</label>
+                        <input id="searchDone" type="text" placeholder="Cari task done..." />
+
+                        <label class="small muted" for="filterDoneYear">Filter tahun</label>
+                        <select id="filterDoneYear">
+                            <option value="">Semua</option>
+                        </select>
+                    </div>
+
+                    <div class="prio-filter-row">
+                        <span class="small muted">Prioritas</span>
+                        <div class="priority-group">
+                            <button type="button" class="prio-filter-done-btn" data-filter="high">High</button>
+                            <button type="button" class="prio-filter-done-btn" data-filter="medium">Medium</button>
+                            <button type="button" class="prio-filter-done-btn" data-filter="low">Low</button>
+                        </div>
+                    </div>
+
+                    <!-- ✅ Info card dinaikkan (lebih dekat ke atas) -->
+                    <div class="hint-card hint-card--done" id="doneHint">
+                        <div class="hint-title">✅ Task selesai akan muncul di sini</div>
+                        <div class="hint-text muted">
+                            Centang checkbox di To Do untuk memindahkan task ke Done.
+                            Kamu bisa filter berdasarkan <b>Prioritas</b> juga.
+                        </div>
+                    </div>
+
+                    <div class="list" id="doneList"></div>
+
+                    <!-- ✅ Delete All Done tetap di bawah (benar) -->
+                    <div class="list-footer">
+                        <button class="btn danger" type="button" id="btnDeleteAllDone">Delete All Done</button>
+                    </div>
+                </section>
+        </main>
+
+        <footer class="footer muted small">
+            @copyright_michaelsh-dev_des2025.
+        </footer>
+    </div>
+
+    <!-- Modal Edit -->
+    <div class="modal hidden" id="editModal" aria-hidden="true">
+        <div class="modal-backdrop" id="editBackdrop"></div>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+            <div class="modal-head">
+                <h3 id="editTitle">Edit Task</h3>
+                <button class="btn ghost" type="button" id="btnCloseModal">Tutup</button>
+            </div>
+            <form id="editForm">
+                <input type="hidden" id="editId" />
+                <div class="field">
+                    <label for="editText">Tugas</label>
+                    <textarea id="editText" rows="3" required></textarea>
+                </div>
+                <div class="row">
+                    <div class="field">
+                        <label for="editDue">Target tanggal</label>
+                        <input id="editDue" type="date" required />
+                    </div>
+                    <div class="field">
+                        <label>Jam</label>
+                        <div class="time-range">
+                            <input id="editStart" type="time" required />
+                            <span class="dash">-</span>
+                            <input id="editEnd" type="time" />
+                            <label class="check-inline">
+                                <input id="editEndOpen" type="checkbox" />
+                                <span>Selesai</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Prioritas</label>
+                    <div class="priority-group">
+                        <button type="button" class="prio-btn edit-prio" data-priority="low">Low</button>
+                        <button type="button" class="prio-btn edit-prio" data-priority="medium">Medium</button>
+                        <button type="button" class="prio-btn edit-prio" data-priority="high">High</button>
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="btn primary" type="submit">Simpan</button>
+                    <button class="btn" type="button" id="btnCancelModal">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
